@@ -2,8 +2,9 @@
 
 Evidence log for CLAUDE.md's "Deploy — same-SHA no-op (#398)" bullet under PWA / E2E /
 deploy, moved here verbatim (spike #1092, Option D). Add a row at every cut.
-Below, "this file", "this table's own rule", "this table's own preamble" and "the COUNT THE TABLE ROWS
-instruction above" all mean that CLAUDE.md bullet, which keeps the gate rules and that instruction.
+The rows were written inside that bullet: wherever they say "this file", say what "this table" or
+"the table" says or labels, or cite an instruction "above", they mean that bullet in CLAUDE.md,
+which keeps the gate rules, the row labels' definitions and the COUNT THE TABLE ROWS instruction.
 
 On one basis (Deploy workflow-RUN creation→creation):
 
