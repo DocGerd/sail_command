@@ -122,6 +122,7 @@ test('compass: north-up cold start, hand rotation drops to free, tap brings the 
     const box = (await canvas.boundingBox())!;
     const cx = box.x + box.width / 2;
     const cy = box.y + box.height / 2;
+    await armCameraRest(page);
     await page.mouse.move(cx, cy);
     await page.mouse.down({ button: 'right' });
     await page.mouse.move(cx + 200, cy, { steps: 20 });
@@ -137,6 +138,9 @@ test('compass: north-up cold start, hand rotation drops to free, tap brings the 
     await expect
       .poll(() => bearing(page), { message: 'the drag really rotated the camera' })
       .not.toBe(0);
+    await expect
+      .poll(() => cameraState(page), { message: 'camera settles after the hand rotation' })
+      .toBe('at-rest');
     // The needle counter-rotates the camera, so north keeps pointing north.
     // Both sides are rounded independently (one from the camera, one from a
     // CSS matrix), so allow a degree of slack — anything larger would be a
