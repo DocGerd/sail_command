@@ -582,6 +582,9 @@ making design-level decisions; do not silently deviate.
   Doing that on a branch you own (merge the Dependabot branch in, regenerate,
   open your own PR) keeps the regeneration commit off Dependabot's branch, and
   merging your PR marks the Dependabot PR merged (#1902 for #1891, 2026-10-26).
+  Not guaranteed: #1957's head was an ancestor of #1961's merge, yet
+  Dependabot closed it unmerged ("updatable in another way") and opened
+  #1965-#1967 right after (2026-11-30).
   A maplibre-gl bump reds `app` a SECOND, unrelated way:
   `app/src/test/glyphFallbackWarningGuard.test.ts` reads
   `node_modules/maplibre-gl/src/render/glyph_manager.ts` and fails if the
@@ -977,6 +980,12 @@ making design-level decisions; do not silently deviate.
   effect keyed on them needs a settle gate (`useSettledValue`, 2 s, with
   `route` (derived from `[plan, rig]`) as resetKey so plan changes bypass it) — GPS noise flips the
   nearest-leg argmin at fix rate near leg boundaries (#158).
+- **maplibre-gl >= 6.17 voids the next bullet's internals (#1962):**
+  `isEasing`, `_stop`, `_afterEase` and `_easeFrameId` are gone
+  (`CameraMovementScheduler`); PR #1961's review re-checked the guard's
+  premises and they hold. Re-derive by symbol before citing any line below.
+  Since 6.18 a drag-rotate glides on, so an e2e read of the bearing after a
+  drag first polls `cameraState(page)` to `'at-rest'` (`compass.spec.ts`).
 - Camera MODE is DERIVED from the camera, never tracked alongside it (#203,
   #227): every settle re-checks `north` against `map.getBearing()`, and
   MapLibre's `originalEvent` stamp (present only on events a real user gesture
@@ -3853,6 +3862,8 @@ making design-level decisions; do not silently deviate.
   positive control fires independently of the box model. **Prefer "does the
   detector fire?" over "do two counts agree?"** — the control outlived the
   concordance that was supposed to support it.
+- jsdom is 31 since PR #1961: re-measure the next bullet and the `var()`
+  caveat under Code conventions before relying on either.
 - **jsdom 30.0.1 does not implement `inert` behaviourally at all** — setting the
   attribute leaves `.focus()` on a descendant fully successful and the IDL
   property reads `undefined` (reproduced twice, #696). A unit test can pin the
@@ -5430,6 +5441,9 @@ making design-level decisions; do not silently deviate.
   confirmation prompt (measured 2026-08-06: a read-only probe of the message
   above accidentally re-queued a live deploy because the run had completed
   in the interim).
+- `gh pr merge N --repo DocGerd/sail_command --merge --match-head-commit <sha>`
+  enforces the head-SHA half of the check below. Auto mode refused the main
+  session's merge on 2026-11-30, so hand the user that line as `! …`.
 - Before ANY merge: verify the PR's `head.sha` equals the SHA you pushed AND
   that check-runs exist for that exact SHA — PR #119's head stuck on a stale
   SHA after a push (dropped `synchronize` webhook), so all-green checks +
