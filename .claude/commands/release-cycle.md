@@ -330,8 +330,9 @@ Non-negotiables at the cut:
   conclusion: `gh api repos/DocGerd/sail_command/actions/runs/<id>/jobs --jq '.jobs[]|"\(.name): \(.conclusion)"'`.
   `cancelled`/`null` → the tag run will take; `success` → it will no-op and `smoke-probe` will
   red, and the remedy is the BACK-MERGE (step 6), never a re-run. Gate on the JOB CONCLUSION;
-  the merge→tag time gap licenses nothing in either direction. Add a row to CLAUDE.md's #398
-  table for this cut — the table is what the "COUNT THE TABLE ROWS" instruction counts.
+  the merge→tag time gap licenses nothing in either direction. Add a row to the #398
+  table in `.claude/skills/release/deploy-history.md` for this cut — the table is what the
+  "COUNT THE TABLE ROWS" instruction counts.
 - When the tag run NO-OPPED **and** the back-merge fast-forwards onto the tag commit, expect the
   back-merge PR to display a RED check inherited from the tag run — both conditions are needed,
   and if `develop` moved past the release commit no SHA is shared and any red is this PR's own.
