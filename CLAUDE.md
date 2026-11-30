@@ -582,9 +582,9 @@ making design-level decisions; do not silently deviate.
   Doing that on a branch you own (merge the Dependabot branch in, regenerate,
   open your own PR) keeps the regeneration commit off Dependabot's branch, and
   merging your PR marks the Dependabot PR merged (#1902 for #1891, 2026-10-26).
-  Not guaranteed: #1957's head was an ancestor of PR #1961, yet Dependabot
-  closed it unmerged ("updatable in another way"), and it opened a fresh
-  round against the new `develop` within minutes (2026-11-30).
+  Not guaranteed: #1957's head was an ancestor of #1961's merge, yet
+  Dependabot closed it unmerged ("updatable in another way") and opened
+  #1965-#1967 right after (2026-11-30).
   A maplibre-gl bump reds `app` a SECOND, unrelated way:
   `app/src/test/glyphFallbackWarningGuard.test.ts` reads
   `node_modules/maplibre-gl/src/render/glyph_manager.ts` and fails if the
@@ -3862,8 +3862,8 @@ making design-level decisions; do not silently deviate.
   positive control fires independently of the box model. **Prefer "does the
   detector fire?" over "do two counts agree?"** — the control outlived the
   concordance that was supposed to support it.
-- jsdom is 31 since PR #1961 (a new CSS engine): re-measure the next bullet
-  and the `var()` caveat under Code conventions before relying on either.
+- jsdom is 31 since PR #1961: re-measure the next bullet and the `var()`
+  caveat under Code conventions before relying on either.
 - **jsdom 30.0.1 does not implement `inert` behaviourally at all** — setting the
   attribute leaves `.focus()` on a descendant fully successful and the IDL
   property reads `undefined` (reproduced twice, #696). A unit test can pin the
