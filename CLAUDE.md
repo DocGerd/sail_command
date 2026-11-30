@@ -567,8 +567,8 @@ making design-level decisions; do not silently deviate.
   non-deprecated glob). Under the maintainer's delegation, #1901's decision
   comment kept rolldown's `inlineDynamicImports` warning unshimmed until
   vite-plugin-pwa fixes it, and says when to re-propose the shim.
-  python-dateutil 3.0.0 waits for a pandas release that supports it (#1904;
-  #1892 closed).
+  python-dateutil 4.0.0 landed via #1960 (pandas 3.1.1 allows >=2.9.0); it
+  needs a hash-pinned `tzdata` (#1904).
 - `npm --prefix app run notices` regenerates `app/public/THIRD-PARTY-NOTICES.txt`;
   CI fails if the committed file drifts — run it after any dependency change.
   This makes EVERY Dependabot bump of one of the runtime packages listed in
