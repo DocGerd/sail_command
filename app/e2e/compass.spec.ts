@@ -250,14 +250,15 @@ function armCameraRest(page: Page) {
  * a poll on the flags alone would pass through that window and read a bearing
  * that is about to change.
  */
-// `map._camera.isEasing()` below (here and in `releaseBranch`) reaches for
+// `map._camera.isMoving()` below (here and in `releaseBranch`) reaches for
 // the PRIVATE field, not a public API call.
 //
 // maplibre-gl 6 removed `Map#isEasing()`: `Map` no longer extends `Camera`, it
-// now HOLDS one (the `_camera: Camera;` field, `ui/map.ts` :595 (was ~:594
-// at 6.5.0), re-derived
-// against maplibre-gl@6.7.0), and `isEasing()` lives only on
-// that `Camera` (`ui/camera.ts:1189-1191`, unmoved). CompassControl.tsx's production
+// now HOLDS one (the `_camera: Camera;` field in `ui/map.ts`). The Camera's own
+// `isEasing()` was then removed as well; its `isMoving()` is true exactly while
+// a camera movement segment (an `easeTo`/`flyTo`) is scheduled, which is what
+// `isEasing()` answered. `Map#isMoving()` is NOT a substitute: it also covers
+// handler gestures. CompassControl.tsx's production
 // guard was rewritten to avoid this private field entirely (#253) — this e2e
 // harness is the ONE deliberate exception, and the asymmetry is intentional:
 // this is test-only instrumentation that needs the camera's true animation
@@ -270,24 +271,24 @@ function armCameraRest(page: Page) {
 // Both call sites below guard the read rather than trust it blindly: if a
 // future maplibre-gl release drops `_camera` too (or renames it), the probe
 // throws a clear, named error instead of silently reading
-// `undefined.isEasing` as falsy and reporting "at rest"/"non-inertial"
+// `undefined.isMoving` as falsy and reporting "at rest"/"non-inertial"
 // forever — exactly the kind of structurally-invisible false green this
 // repo's CLAUDE.md warns against. The check is duplicated (not shared via an
 // outer helper) because `page.evaluate` serialises its callback by source
 // text alone — it cannot close over a Node-side function.
-type E2eMapWithCamera = { isMoving: () => boolean; _camera?: { isEasing?: () => boolean } };
+type E2eMapWithCamera = { isMoving: () => boolean; _camera?: { isMoving?: () => boolean } };
 
 function cameraState(page: Page): Promise<string> {
   return page.evaluate(() => {
     const w = window as unknown as { __scE2eMap: E2eMapWithCamera; __scMoveEnds: number };
     const moving = w.__scE2eMap.isMoving();
     const camera = w.__scE2eMap._camera;
-    if (!camera || typeof camera.isEasing !== 'function') {
+    if (!camera || typeof camera.isMoving !== 'function') {
       throw new Error(
-        'maplibre-gl Map no longer exposes a working _camera.isEasing() — update this e2e probe for the new internal shape',
+        'maplibre-gl Map no longer exposes a working _camera.isMoving() — update this e2e probe for the new internal shape',
       );
     }
-    const easing = camera.isEasing();
+    const easing = camera.isMoving();
     if (w.__scMoveEnds > 0 && !moving && !easing) return 'at-rest';
     return `busy(moveends=${w.__scMoveEnds}, moving=${moving}, easing=${easing})`;
   });
@@ -321,21 +322,21 @@ function releaseBranch(page: Page): Promise<'inertial' | 'non-inertial'> {
   return page.evaluate(
     () =>
       new Promise<'inertial' | 'non-inertial'>((resolve, reject) => {
-        // See the comment above `cameraState` for why `_camera.isEasing()`
+        // See the comment above `cameraState` for why `_camera.isMoving()`
         // (private field) is used here and nowhere in production code.
         const w = window as unknown as { __scE2eMap: E2eMapWithCamera };
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             const camera = w.__scE2eMap._camera;
-            if (!camera || typeof camera.isEasing !== 'function') {
+            if (!camera || typeof camera.isMoving !== 'function') {
               reject(
                 new Error(
-                  'maplibre-gl Map no longer exposes a working _camera.isEasing() — update this e2e probe for the new internal shape',
+                  'maplibre-gl Map no longer exposes a working _camera.isMoving() — update this e2e probe for the new internal shape',
                 ),
               );
               return;
             }
-            resolve(camera.isEasing() ? 'inertial' : 'non-inertial');
+            resolve(camera.isMoving() ? 'inertial' : 'non-inertial');
           }),
         );
       }),
