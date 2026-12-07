@@ -13,6 +13,6 @@
     "icons": "node build_icons.mjs"
   },
   "devDependencies": {
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   }
 }
