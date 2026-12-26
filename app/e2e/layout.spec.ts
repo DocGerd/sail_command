@@ -2280,7 +2280,7 @@ async function settledLegendHidden(page: Page, legend: Locator): Promise<boolean
   let last: boolean | null = null;
   let streak = 0;
   for (let i = 0; i < 30; i += 1) {
-    const current = await legend.evaluate((el) => (el as HTMLDetailsElement).hidden);
+    const current = await legend.evaluate((el) => Boolean((el as HTMLDetailsElement).hidden));
     if (current === last) {
       streak += 1;
       if (streak >= 3) return current;
