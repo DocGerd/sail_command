@@ -1,5 +1,5 @@
 rasterio==1.5.2
-geopandas==1.2.0
+geopandas==1.2.1
 shapely==2.2.0
 pyogrio==0.13.0
 numpy==2.5.5
